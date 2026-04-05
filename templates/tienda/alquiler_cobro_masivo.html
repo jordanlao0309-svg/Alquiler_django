@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Cobro Masivo de Alquileres - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Cobro Masivo de Alquileres</h2>
+        
+        <p class="help">Permite ingresar una lista de IDs de alquiler separados por comas y marcarlos todos como pagados en sistema. Útil si tienes un POS con una cola de listado temporal rápida.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="background:#fef2f2; border:1px solid #f87171; padding:12px; margin-bottom:16px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            {{ form.as_p }}
+            <button class="btn" type="submit" style="background-color: #16a34a;">Procesar Cobros</button>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}" style="margin-left: 8px">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

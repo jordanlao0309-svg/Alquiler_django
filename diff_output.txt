@@ -1,0 +1,233 @@
+diff --git a/tienda/forms.py b/tienda/forms.py
+index 0e63b6c..89b5f22 100644
+--- a/tienda/forms.py
++++ b/tienda/forms.py
+@@ -30,6 +30,13 @@ class AlquilerCreateForm(forms.ModelForm):
+         model = Alquiler
+         fields = ["cliente", "pelicula"]
+ 
++    def clean(self):
++        cleaned_data = super().clean()
++        pelicula = cleaned_data.get("pelicula")
++        if pelicula and pelicula.stock <= 0:
++            raise forms.ValidationError(f"La película '{pelicula.titulo}' no tiene stock disponible (es <= 0).")
++        return cleaned_data
++
+ 
+ class MarcarPagadoForm(forms.Form):
+     fecha_devolucion = forms.DateField(
+diff --git a/tienda/views.py b/tienda/views.py
+index e81c2c6..85e33e7 100644
+--- a/tienda/views.py
++++ b/tienda/views.py
+@@ -1,10 +1,11 @@
++import csv
+ import datetime
+ import random
+ 
+ from django.db.models import Sum
+ from django.http import HttpRequest, HttpResponse
+ from django.shortcuts import get_object_or_404, redirect, render
+-from django.urls import reverse_lazy
++from django.urls import reverse, reverse_lazy
+ from django.utils import timezone
+ from django.views import View
+ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+@@ -13,6 +14,18 @@ from .forms import AlquilerCreateForm, MarcarPagadoForm, SimularVentasForm
+ from .models import Alquiler, Categoria, Cliente, Pelicula
+ 
+ 
++
++class BreadcrumbMixin:
++    custom_breadcrumbs = []
++    
++    def get_context_data(self, **kwargs):
++        context = super().get_context_data(**kwargs)
++        if hasattr(super(), "get_context_data"):
++            # Ensure custom_breadcrumbs is passed directly if needed.
++            context["breadcrumbs"] = self.custom_breadcrumbs
++        return context
++
++
+ def index(request: HttpRequest) -> HttpResponse:
+     total_peliculas = Pelicula.objects.count()
+     total_clientes = Cliente.objects.count()
+@@ -32,17 +45,20 @@ def index(request: HttpRequest) -> HttpResponse:
+             "total_clientes": total_clientes,
+             "alquileres_pendientes": alquileres_pendientes,
+             "ingresos": ingresos,
++            "breadcrumbs": [("Inicio", "")],
+         },
+     )
+ 
+ 
+-class CategoriaListView(ListView):
++class CategoriaListView(BreadcrumbMixin, ListView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Categorías', '')]
+     model = Categoria
+     template_name = "tienda/categoria_list.html"
+     context_object_name = "categorias"
+ 
+ 
+-class CategoriaCreateView(CreateView):
++class CategoriaCreateView(BreadcrumbMixin, CreateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Categorías', reverse_lazy('categoria_list')), ('Nuevo(a)', '')]
+     model = Categoria
+     form_class = None  # se usa el form del modelo con campos del template
+     fields = ["nombre", "descripcion"]
+@@ -50,7 +66,8 @@ class CategoriaCreateView(CreateView):
+     success_url = reverse_lazy("categoria_list")
+ 
+ 
+-class CategoriaUpdateView(UpdateView):
++class CategoriaUpdateView(BreadcrumbMixin, UpdateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Categorías', reverse_lazy('categoria_list')), ('Editar', '')]
+     model = Categoria
+     form_class = None
+     fields = ["nombre", "descripcion"]
+@@ -58,72 +75,83 @@ class CategoriaUpdateView(UpdateView):
+     success_url = reverse_lazy("categoria_list")
+ 
+ 
+-class CategoriaDeleteView(DeleteView):
++class CategoriaDeleteView(BreadcrumbMixin, DeleteView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Categorías', reverse_lazy('categoria_list')), ('Eliminar', '')]
+     model = Categoria
+     template_name = "tienda/categoria_confirm_delete.html"
+     success_url = reverse_lazy("categoria_list")
+ 
+ 
+-class ClienteListView(ListView):
++class ClienteListView(BreadcrumbMixin, ListView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Clientes', '')]
+     model = Cliente
+     template_name = "tienda/cliente_list.html"
+     context_object_name = "clientes"
+ 
+ 
+-class ClienteCreateView(CreateView):
++class ClienteCreateView(BreadcrumbMixin, CreateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Clientes', reverse_lazy('cliente_list')), ('Nuevo(a)', '')]
+     model = Cliente
+     fields = ["nombre", "email", "telefono"]
+     template_name = "tienda/cliente_form.html"
+     success_url = reverse_lazy("cliente_list")
+ 
+ 
+-class ClienteUpdateView(UpdateView):
++class ClienteUpdateView(BreadcrumbMixin, UpdateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Clientes', reverse_lazy('cliente_list')), ('Editar', '')]
+     model = Cliente
+     fields = ["nombre", "email", "telefono"]
+     template_name = "tienda/cliente_form.html"
+     success_url = reverse_lazy("cliente_list")
+ 
+ 
+-class ClienteDeleteView(DeleteView):
++class ClienteDeleteView(BreadcrumbMixin, DeleteView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Clientes', reverse_lazy('cliente_list')), ('Eliminar', '')]
+     model = Cliente
+     template_name = "tienda/cliente_confirm_delete.html"
+     success_url = reverse_lazy("cliente_list")
+ 
+ 
+-class PeliculaListView(ListView):
++class PeliculaListView(BreadcrumbMixin, ListView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Películas', '')]
+     model = Pelicula
+     template_name = "tienda/pelicula_list.html"
+     context_object_name = "peliculas"
+ 
+ 
+-class PeliculaCreateView(CreateView):
++class PeliculaCreateView(BreadcrumbMixin, CreateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Películas', reverse_lazy('pelicula_list')), ('Nuevo(a)', '')]
+     model = Pelicula
+     fields = ["titulo", "anio", "categoria", "precio_alquiler"]
+     template_name = "tienda/pelicula_form.html"
+     success_url = reverse_lazy("pelicula_list")
+ 
+ 
+-class PeliculaUpdateView(UpdateView):
++class PeliculaUpdateView(BreadcrumbMixin, UpdateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Películas', reverse_lazy('pelicula_list')), ('Editar', '')]
+     model = Pelicula
+     fields = ["titulo", "anio", "categoria", "precio_alquiler"]
+     template_name = "tienda/pelicula_form.html"
+     success_url = reverse_lazy("pelicula_list")
+ 
+ 
+-class PeliculaDeleteView(DeleteView):
++class PeliculaDeleteView(BreadcrumbMixin, DeleteView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Películas', reverse_lazy('pelicula_list')), ('Eliminar', '')]
+     model = Pelicula
+     template_name = "tienda/pelicula_confirm_delete.html"
+     success_url = reverse_lazy("pelicula_list")
+ 
+ 
+-class AlquilerCreateView(CreateView):
++class AlquilerCreateView(BreadcrumbMixin, CreateView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Alquileres', reverse_lazy('alquiler_list')), ('Nuevo(a)', '')]
+     model = Alquiler
+     form_class = AlquilerCreateForm
+     template_name = "tienda/alquiler_form.html"
+     success_url = reverse_lazy("alquiler_list")
+ 
+ 
+-class AlquilerListView(ListView):
++class AlquilerListView(BreadcrumbMixin, ListView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Alquileres', '')]
+     model = Alquiler
+     template_name = "tienda/alquiler_list.html"
+     context_object_name = "alquileres"
+@@ -145,7 +173,7 @@ class MarcarPagadoView(View):
+     def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+         alquiler = get_object_or_404(Alquiler, pk=pk)
+         form = MarcarPagadoForm()
+-        return render(request, self.template_name, {"alquiler": alquiler, "form": form})
++        return render(request, self.template_name, {"alquiler": alquiler, "form": form, "breadcrumbs": [("Inicio", reverse_lazy("index")), ("Alquileres", reverse_lazy("alquiler_list")), ("Marcar Pagado", "")]})
+ 
+     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+         alquiler = get_object_or_404(Alquiler, pk=pk)
+@@ -153,10 +181,11 @@ class MarcarPagadoView(View):
+         if form.is_valid():
+             alquiler.marcar_pagado(fecha_devolucion=form.cleaned_data.get("fecha_devolucion"))
+             return redirect("alquiler_list")
+-        return render(request, self.template_name, {"alquiler": alquiler, "form": form})
++        return render(request, self.template_name, {"alquiler": alquiler, "form": form, "breadcrumbs": [("Inicio", reverse_lazy("index")), ("Alquileres", reverse_lazy("alquiler_list")), ("Marcar Pagado", "")]})
+ 
+ 
+-class VentasListView(ListView):
++class VentasListView(BreadcrumbMixin, ListView):
++    custom_breadcrumbs = [('Inicio', reverse_lazy('index')), ('Ventas', '')]
+     model = Alquiler
+     template_name = "tienda/ventas_list.html"
+     context_object_name = "ventas"
+@@ -189,7 +218,7 @@ def simular_ventas(request: HttpRequest) -> HttpResponse:
+                 return render(
+                     request,
+                     "tienda/simular_ventas.html",
+-                    {"form": form, "error": "Necesitas al menos 1 cliente y 1 película para simular."},
++                    {"form": form, "error": "Necesitas al menos 1 cliente y 1 película para simular.", "breadcrumbs": [("Inicio", reverse("index")), ("Ventas", reverse("ventas_list")), ("Simular", "")]},
+                 )
+ 
+             # Generamos fechas aleatorias en el rango.
+@@ -224,5 +253,17 @@ def simular_ventas(request: HttpRequest) -> HttpResponse:
+             }
+         )
+ 
+-    return render(request, "tienda/simular_ventas.html", {"form": form})
++    return render(request, "tienda/simular_ventas.html", {"form": form, "breadcrumbs": [("Inicio", reverse("index")), ("Ventas", reverse("ventas_list")), ("Simular Ventas", "")]})
++
++def exportar_clientes_csv(request: HttpRequest) -> HttpResponse:
++    response = HttpResponse(content_type="text/csv")
++    response["Content-Disposition"] = 'attachment; filename="clientes.csv"'
++
++    writer = csv.writer(response)
++    writer.writerow(["Nombre", "DNI", "Email", "Telefono"])
++
++    for cliente in Cliente.objects.all():
++        writer.writerow([cliente.nombre, cliente.dni, cliente.email, cliente.telefono])
++
++    return response
+ 

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load soles %}
+{% load query_transform %}
 
 {% block title %}Películas - Alquiler de Películas{% endblock %}
 
@@ -7,7 +8,36 @@
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Películas</h2>
-            <a class="btn" href="{% url 'pelicula_create' %}">Nueva película</a>
+            <a class="btn" href="{% url 'tienda:pelicula_create' %}">Nueva película</a>
+        </div>
+        <div style="margin-top: 12px; margin-bottom: 24px; padding: 12px; background-color: #f3f4f6; border-radius: 8px;">
+            <form method="get" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                <div>
+                    <label style="display: block; font-size: 14px; margin-bottom: 4px;">Año</label>
+                    <input type="number" name="anio" value="{{ filtro_anio }}" style="width: 100px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; margin-bottom: 4px;">Categoría</label>
+                    <select name="categoria">
+                        <option value="">Todas</option>
+                        {% for cat in categorias_all %}
+                            <option value="{{ cat.id }}" {% if filtro_categoria == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; margin-bottom: 4px;">Precio Mínimo</label>
+                    <input type="number" step="0.01" name="precio_min" value="{{ filtro_precio_min }}" style="width: 100px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; margin-bottom: 4px;">Precio Máximo</label>
+                    <input type="number" step="0.01" name="precio_max" value="{{ filtro_precio_max }}" style="width: 100px;">
+                </div>
+                <div>
+                    <button type="submit" class="btn secondary">Filtrar</button>
+                    <a href="{% url 'tienda:pelicula_list' %}" class="btn" style="background-color: transparent; border: 1px solid #ccc; color: #333;">Limpiar</a>
+                </div>
+            </form>
         </div>
         <div style="margin-top: 12px">
             <table>
@@ -28,8 +58,8 @@
                             <td>{{ pelicula.anio }}</td>
                             <td>{{ pelicula.precio_alquiler|soles }}</td>
                             <td class="actions">
-                                <a class="btn secondary" href="{% url 'pelicula_update' pelicula.pk %}">Editar</a>
-                                <a class="btn danger" href="{% url 'pelicula_delete' pelicula.pk %}">Borrar</a>
+                                <a class="btn secondary" href="{% url 'tienda:pelicula_update' pelicula.pk %}?next={{ request.get_full_path|urlencode }}">Editar</a>
+                                <a class="btn danger" href="{% url 'tienda:pelicula_delete' pelicula.pk %}?next={{ request.get_full_path|urlencode }}">Borrar</a>
                             </td>
                         </tr>
                     {% empty %}
@@ -40,6 +70,27 @@
                 </tbody>
             </table>
         </div>
+
+        {% if is_paginated %}
+        <div class="pagination" style="margin-top: 20px; text-align: center;">
+            <span class="step-links">
+                {% if page_obj.has_previous %}
+                    <a href="?{% query_transform page=1 %}" class="btn secondary">&laquo; primera</a>
+                    <a href="?{% query_transform page=page_obj.previous_page_number %}" class="btn secondary">anterior</a>
+                {% endif %}
+
+                <span class="current">
+                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?{% query_transform page=page_obj.next_page_number %}" class="btn secondary">siguiente</a>
+                    <a href="?{% query_transform page=page_obj.paginator.num_pages %}" class="btn secondary">última &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+
     </div>
 {% endblock %}
 

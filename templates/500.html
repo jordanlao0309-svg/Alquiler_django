@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error de Sistema{% endblock %}
+{% block content %}
+<div style="text-align:center; margin-top:50px;">
+    <h1>500 - Server Error</h1>
+    <p>Ocurrió un error inesperado. Nuestro equipo ha sido notificado.</p>
+    <a href="{% url 'tienda:index' %}" class="btn">Ir al Inicio</a>
+</div>
+{% endblock %}

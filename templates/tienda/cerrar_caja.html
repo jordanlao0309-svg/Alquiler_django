@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0 text-center">Cerrar Caja Diaria</h4>
+            </div>
+            <div class="card-body text-center p-5">
+                
+                <h5 class="text-muted">Fecha del Día: {{ caja.fecha|date:"d M Y" }}</h5>
+                
+                {% if caja.cerrada %}
+                    <div class="alert alert-warning mt-4">
+                        <h4>¡La caja ya fue cerrada!</h4>
+                        <p class="mb-0">Se cerró en la fecha: {{ caja.fecha_cierre|date:"d/m/Y H:i" }}</p>
+                        <hr>
+                        <h3 class="mb-0">Monto Total: S/ {{ caja.monto_total }}</h3>
+                    </div>
+                    <a href="{% url 'tienda:index' %}" class="btn btn-secondary mt-3">Volver al Inicio</a>
+                {% else %}
+                    <div class="alert alert-info mt-4">
+                        <h5>Total de Ventas de Hoy:</h5>
+                        <h2 class="text-success mb-0">S/ {{ ventas_hoy|floatformat:2 }}</h2>
+                    </div>
+                
+                    <p class="mt-4">
+                        Al cerrar la caja, se bloquearán nuevas ventas (nuevos alquileres registrados hoy). Esta acción no se puede deshacer de manera sencilla.
+                    </p>
+
+                    <form method="post" action="{% url 'tienda:cerrar_caja' %}" class="mt-4">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                Confirmar Cierre de Caja
+                            </button>
+                            <a href="{% url 'tienda:index' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

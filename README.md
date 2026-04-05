@@ -1,5 +1,7 @@
 # Manual y guía de clase — Alquiler de Películas (Django + SQLite)
 
+**Token de Entrega del Alumno:** `C9BAA2EFA4E5`
+
 Este documento es el **manual del proyecto** y al mismo tiempo una **guía para el aula**: explica _qué hace la aplicación_, _cómo se construyó_, _qué conceptos de Django practican_ y _qué tareas les sirven para reforzar_.
 
 ---
@@ -462,3 +464,41 @@ Rúbrica simple (10 puntos):
 ## 15. Licencia y uso educativo
 
 Proyecto pensado para **uso educativo**. Si se publica, conviene aclarar versión de Python/Django y si `db.sqlite3` se ignora en Git (lo habitual).
+
+---
+
+## 16. Plan de Rollback ante Errores en Producción
+
+*(Cumplimiento de reto de mantenimiento)*
+
+El objetivo de este plan es restablecer el servicio a una versión estable cuando un despliegue en producción falla.
+
+### 1. Detección y Toma de Decisión
+- Identificar si el error bloquea el uso principal del sistema (ej. caída de servidor, no se pueden registrar alquileres).
+
+### 2. Revertir la Base de Datos (Migraciones)
+Si el despliegue incluyó nuevas tablas o columnas y el código falla, se deben revertir las migraciones **antes** de regresar el código:
+```bash
+# Ejemplo: revertir a la migración 0002
+python manage.py migrate tienda 0002
+```
+*Si la BD está corrompida, se restaura desde el respaldo más reciente (backup local de SQLite o de servidor BD).*
+
+### 3. Rollback de Código
+Volver a la última versión segura usando control de versiones:
+```bash
+git fetch --all
+git reset --hard origin/main # O el branch estable
+# O usar git checkout <id_commit_seguro>
+pip install -r requirements.txt # Asegurar dependencias exactas
+```
+
+### 4. Reinicio de Servicios
+Reiniciar el servidor web (Gunicorn/WSGI) para cargar en memoria el código antiguo y restablecer el tráfico:
+```bash
+# systemctl restart gunicorn
+```
+
+### 5. Análisis Post-Rollback
+Recrear el fallo en el entorno local o de *staging* para programar el arreglo (fix) de forma segura. NUNCA programar parches directos en producción.
+

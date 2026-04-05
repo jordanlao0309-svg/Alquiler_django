@@ -16,9 +16,14 @@
 
         <form method="post">
             {% csrf_token %}
+            {% if form.non_field_errors %}
+    <div style="background:#fef2f2; border:1px solid #f87171; padding:12px; margin-bottom:16px;">
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
             {{ form.as_p }}
             <button class="btn" type="submit">Confirmar pago</button>
-            <a class="btn secondary" href="{% url 'alquiler_list' %}" style="margin-left: 8px">Volver</a>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}" style="margin-left: 8px">Volver</a>
         </form>
     </div>
 {% endblock %}

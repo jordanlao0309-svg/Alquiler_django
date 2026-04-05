@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}Ventas por Día - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Reporte de Ventas por Día</h2>
+        
+        <div style="margin-bottom: 24px; padding: 12px; background-color: #f3f4f6; border-radius: 8px;">
+            <form method="get" style="display: flex; gap: 12px; align-items: flex-end;">
+                {% for field in form %}
+                    <div>
+                        <label style="display: block; font-size: 14px; margin-bottom: 4px;">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <div>
+                    <button type="submit" class="btn secondary">Generar Reporte</button>
+                    <a href="{% url 'tienda:ventas_por_dia' %}" class="btn" style="background-color: transparent; border: 1px solid #ccc; color: #333;">Restablecer</a>
+                </div>
+            </form>
+        </div>
+
+        <div style="margin-top: 12px">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Total Ganado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas_por_dia %}
+                        <tr>
+                            <td>{{ venta.dia|date:"d/m/Y" }}</td>
+                            <td style="font-weight: bold; color: #16a34a">{{ venta.total|soles }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2" class="help">No hay ventas registradas en este período.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

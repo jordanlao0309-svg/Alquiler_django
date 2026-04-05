@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}Top 10 Películas - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0">Top 10 Películas Más Alquiladas</h2>
+            <a class="btn" href="{% url 'tienda:pelicula_list' %}">Volver a todas</a>
+        </div>
+        <div style="margin-top: 12px">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ranking</th>
+                        <th>Título</th>
+                        <th>Categoría</th>
+                        <th>Año</th>
+                        <th>Precio alquiler</th>
+                        <th>Alquileres</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pelicula in peliculas %}
+                        <tr>
+                            <td>#{{ forloop.counter }}</td>
+                            <td>{{ pelicula.titulo }}</td>
+                            <td>{{ pelicula.categoria.nombre }}</td>
+                            <td>{{ pelicula.anio }}</td>
+                            <td>{{ pelicula.precio_alquiler|soles }}</td>
+                            <td>{{ pelicula.num_alquileres }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="help">No hay películas alquiladas todavía.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

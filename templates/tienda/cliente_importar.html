@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Importar Clientes - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Importar Clientes por Archivo CSV</h2>
+        
+        <p class="help">Sube un archivo delimitado por comas (.csv) sin cabeceras. Formato esperado por fila: <b>nombre, email, telefono</b>.<br>Se ignorarán los registros que tengan un email ya existente en la base de datos.</p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="background:#fef2f2; border:1px solid #f87171; padding:12px; margin-bottom:16px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            {{ form.as_p }}
+            <button class="btn" type="submit" style="background-color: #f59e0b;">Importar Vía Archivo</button>
+            <a class="btn secondary" href="{% url 'tienda:cliente_list' %}" style="margin-left: 8px">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

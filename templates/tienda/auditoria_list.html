@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Auditoría{% endblock %}
+{% block content %}
+<h2>Auditoría de Acciones</h2>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Objeto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.action_time|date:"d/m/Y H:i" }}</td>
+                <td>{{ log.user.username }}</td>
+                <td>
+                    {% if log.action_flag == 1 %}Añadido{% elif log.action_flag == 2 %}Modificado{% else %}Eliminado{% endif %}
+                </td>
+                <td>{{ log.object_repr }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No hay acciones recientes.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Datos del Cliente</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Nombre:</strong> {{ object.nombre }}</p>
+                <p><strong>DNI:</strong> {{ object.dni }}</p>
+                <p><strong>Email:</strong> {{ object.email|default:"No registrado" }}</p>
+                <p><strong>Teléfono:</strong> {{ object.telefono|default:"No registrado" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Historial de Alquileres</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Película</th>
+                                <th>Fecha Alquiler</th>
+                                <th>Estado</th>
+                                <th>Precio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alquiler in historial_alquileres %}
+                            <tr>
+                                <td>{{ alquiler.pelicula.titulo }}</td>
+                                <td>{{ alquiler.fecha_alquiler|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if alquiler.pagado %}
+                                    <span class="badge bg-success">Pagado</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                    {% endif %}
+                                </td>
+                                <td>S/ {{ alquiler.precio }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No tiene alquileres registrados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+[run]
+source = tienda
+omit =
+    */migrations/*
+    */tests.py
+    */apps.py
+
+[report]
+fail_under = 60

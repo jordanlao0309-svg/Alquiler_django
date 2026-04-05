@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Actualizar Precios en Lote - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Actualizar Precios en Lote</h2>
+        
+        <p class="help">Inyecta un aumento o descuento porcentual al precio actual de alquiler en múltiples películas a la vez.<br>Nota: Si dejas Categoría en "Todas", el recálculo aplicará a la base de datos completa.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="background:#fef2f2; border:1px solid #f87171; padding:12px; margin-bottom:16px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            {{ form.as_p }}
+            <button class="btn" type="submit" style="background-color: #8b5cf6;">Inyectar Incremento/Descuento</button>
+            <a class="btn secondary" href="{% url 'tienda:pelicula_list' %}" style="margin-left: 8px">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

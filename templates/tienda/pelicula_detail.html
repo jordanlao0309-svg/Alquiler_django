@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Ficha de la Película</h5>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">{{ object.titulo }} ({{ object.anio }})</h3>
+                <h6 class="card-subtitle mb-2 text-muted">{{ object.categoria.nombre }}</h6>
+                
+                <ul class="list-group list-group-flush mt-3">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Precio de Alquiler
+                        <span class="badge bg-primary rounded-pill">S/ {{ object.precio_alquiler }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Stock Disponible
+                        <span class="badge bg-info rounded-pill">{{ object.stock }}</span>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Director:</strong> {{ object.director|default:"-" }}
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Duración:</strong> {{ object.duracion_minutos|default:"-" }} min
+                    </li>
+                    <li class="list-group-item">
+                        <strong>País:</strong> {{ object.pais_origen|default:"-" }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-7">
+        <div class="card bg-light">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Métricas de Alquiler</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="p-3 border bg-white rounded shadow-sm">
+                            <h2 class="text-primary">{{ veces_alquilada }}</h2>
+                            <p class="text-muted mb-0">Veces Alquilada</p>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="p-3 border bg-white rounded shadow-sm">
+                            <h2 class="text-success">S/ {{ ingresos_generados|floatformat:2 }}</h2>
+                            <p class="text-muted mb-0">Ingresos Totales</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
